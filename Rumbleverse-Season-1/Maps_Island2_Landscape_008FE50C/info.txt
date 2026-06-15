@@ -1,0 +1,78 @@
+=== HEIGHTMAP (entire landscape, stitched) ===
+LandscapeGuid  : 008FE50C48885CFEAE8F0985B89899E3
+Resolution     : 1017 x 1144 (vertices)
+Components      : 72
+Section origin  : (635, 0)
+Height min/max  : 26269 / 37125 (16-bit, flat ground = 32768)
+
+=== FILES (all are the entire heightmap/layer, same grid) ===
+Heightmap/heightmap.png : 16-bit grayscale PNG, 1017x1144
+Heightmap/heightmap.r16 : raw 16-bit unsigned LE, 1017x1144, row-major (top-left origin)
+Heightmap/heightmap.r32 : raw 32-bit float LE, world Z in cm, 1017x1144, row-major
+Heightmap/heightmap.exr : OpenEXR FLOAT channel 'Y' = world Z in cm, 1017x1144
+Layers/<Name>/<Name>.{png,r16,r32,exr} : per paint layer (same grid as heightmap)
+
+=== WORLD TRANSFORM (Unreal units = centimeters) ===
+Landscape origin (cm) : (-147600, -138760, 0)
+Scale (cm/vertex|Z)   : (100, 100, 100)
+Rotation              : (0, 0, 0)
+Pixel spacing         : 100 cm X, 100 cm Y (1 px = 1 vertex)
+World size            : 1016 m x 1143 m
+World X range (cm)    : -84100 .. 17500
+World Y range (cm)    : -138760 .. -24460
+World Z range (cm)    : -5077.3 .. 3403.9  (84.81 m relief)
+
+=== UNREAL ENGINE — LANDSCAPE IMPORT (settings that reproduce the game terrain 1:1) ===
+Tab            : Landscape Mode > Manage > [Import from File]  (NOT 'Create New')
+Heightmap file : Heightmap/heightmap.png
+  IMPORTANT: use the PNG. Raw .r16/.r32 have NO size header, so UE guesses the
+  resolution wrong (you'll see something like 143x8136 and a thin strip). The PNG
+  embeds its size, so UE reads it correctly. If you must use .r16, set Heightmap
+  Resolution manually to 1017 x 1144.
+Heightmap Resolution  : 1017 x 1144
+Section Size          : 127 x 127 Quads
+Sections Per Component: 1 x 1
+Number of Components  : 8 x 9
+Total Components      : 72
+Transform (set on the imported Landscape actor — these place pixel (0,0) in the world):
+  Location (X, Y, Z)          = (-84100, -138760, 0)
+  Rotation (Roll, Pitch, Yaw) = (0, 0, 0)
+  Scale    (X, Y, Z)          = (100, 100, 100)
+  (Z scale 100 reproduces exact heights: Z_cm = (value-32768)/128 * Zscale.)
+
+=== UNREAL ENGINE — PAINT LAYERS ===
+Assign a Landscape material with one Layer Info per layer below, then in Paint mode
+import each weightmap: Layers/<Name>/<Name>.png  (8-bit, 0=none .. 255=full, same grid).
+
+=== OTHER ENGINES — RAW HEIGHTFIELD (World Machine / Gaea / Houdini) ===
+File       : Heightmap/heightmap.r32 (32-bit float, world Z in cm) or .r16 (16-bit)
+Dimensions : 1017 x 1144, little-endian, row-major, top-left origin
+Cell size  : 100 cm (X), 100 cm (Y)
+16-bit -> world height: Z_cm = (value - 32768) / 128 * 100 + 0
+
+=== LANDSCAPE LAYERS (9) — paint weights in Layers/<Name>/ ===
+Formats per layer: .png = 8-bit 0..255 | .r16 = 16-bit 0..65535 (value*257) | .r32/.exr = 32-bit float 0..1 (weight). Same grid/transform as the heightmap.
+  Asphalt_LayerInfo
+  ConcretePlates_LayerInfo
+  DataLayer
+  Dirt_LayerInfo
+  Grass_LayerInfo
+  HerringBoneBricks_LayerInfo
+  Mud_LayerInfo
+  Mulch_LayerInfo
+  Road_LayerInfo
+
+=== SOURCE MAPS ===
+  Rumbleverse/Content/Maps/Island2/Landscape/Landscape_GME.umap
+  Rumbleverse/Content/Maps/Island2/Landscape/Landscape_GMN.umap
+  Rumbleverse/Content/Maps/Island2/Landscape/Landscape_GMNE.umap
+  Rumbleverse/Content/Maps/Island2/Landscape/Landscape_GMS.umap
+  Rumbleverse/Content/Maps/Island2/Landscape/Landscape_GMSE.umap
+  Rumbleverse/Content/Maps/Island2/Landscape/Landscape_GMW.umap
+  Rumbleverse/Content/Maps/Island2/Landscape/Landscape_GOS.umap
+  Rumbleverse/Content/Maps/Island2/Landscape/Landscape_GUN.umap
+  Rumbleverse/Content/Maps/Island2/Landscape/Landscape_Park.umap
+  Rumbleverse/Content/Maps/Island2/Landscape/Landscape_Shore.umap
+  Rumbleverse/Content/Maps/Island2/Landscape/Landscape_SU_NE_Park.umap
+  Rumbleverse/Content/Maps/Island2/Landscape/Landscape_SU_NE_Res.umap
+  Rumbleverse/Content/Maps/Island2/Terrain/Global_AlwaysLoaded_Terrain_Landscape.umap

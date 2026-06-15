@@ -1,0 +1,62 @@
+=== HEIGHTMAP (entire landscape, stitched) ===
+LandscapeGuid  : 97114B104C8485641A080E88DB5A213C
+Resolution     : 255 x 255 (vertices)
+Components      : 4
+Section origin  : (0, 0)
+Height min/max  : 34135 / 45421 (16-bit, flat ground = 32768)
+
+=== FILES (all are the entire heightmap/layer, same grid) ===
+Heightmap/heightmap.png : 16-bit grayscale PNG, 255x255
+Heightmap/heightmap.r16 : raw 16-bit unsigned LE, 255x255, row-major (top-left origin)
+Heightmap/heightmap.r32 : raw 32-bit float LE, world Z in cm, 255x255, row-major
+Heightmap/heightmap.exr : OpenEXR FLOAT channel 'Y' = world Z in cm, 255x255
+Layers/<Name>/<Name>.{png,r16,r32,exr} : per paint layer (same grid as heightmap)
+
+=== WORLD TRANSFORM (Unreal units = centimeters) ===
+Landscape origin (cm) : (-19200, -19200, 1840)
+Scale (cm/vertex|Z)   : (151.181, 151.181, 100)
+Rotation              : (0, 0, 0)
+Pixel spacing         : 151.181 cm X, 151.181 cm Y (1 px = 1 vertex)
+World size            : 384 m x 384 m
+World X range (cm)    : -19200 .. 19200
+World Y range (cm)    : -19200 .. 19200
+World Z range (cm)    : 2908 .. 11725.2  (88.17 m relief)
+
+=== UNREAL ENGINE — LANDSCAPE IMPORT (settings that reproduce the game terrain 1:1) ===
+Tab            : Landscape Mode > Manage > [Import from File]  (NOT 'Create New')
+Heightmap file : Heightmap/heightmap.png
+  IMPORTANT: use the PNG. Raw .r16/.r32 have NO size header, so UE guesses the
+  resolution wrong (you'll see something like 143x8136 and a thin strip). The PNG
+  embeds its size, so UE reads it correctly. If you must use .r16, set Heightmap
+  Resolution manually to 255 x 255.
+Heightmap Resolution  : 255 x 255
+Section Size          : 127 x 127 Quads
+Sections Per Component: 1 x 1
+Number of Components  : 2 x 2
+Total Components      : 4
+Transform (set on the imported Landscape actor — these place pixel (0,0) in the world):
+  Location (X, Y, Z)          = (-19200, -19200, 1840)
+  Rotation (Roll, Pitch, Yaw) = (0, 0, 0)
+  Scale    (X, Y, Z)          = (151.181107, 151.181107, 100)
+  (Z scale 100 reproduces exact heights: Z_cm = (value-32768)/128 * Zscale.)
+
+=== UNREAL ENGINE — PAINT LAYERS ===
+Assign a Landscape material with one Layer Info per layer below, then in Paint mode
+import each weightmap: Layers/<Name>/<Name>.png  (8-bit, 0=none .. 255=full, same grid).
+
+=== OTHER ENGINES — RAW HEIGHTFIELD (World Machine / Gaea / Houdini) ===
+File       : Heightmap/heightmap.r32 (32-bit float, world Z in cm) or .r16 (16-bit)
+Dimensions : 255 x 255, little-endian, row-major, top-left origin
+Cell size  : 151.181 cm (X), 151.181 cm (Y)
+16-bit -> world height: Z_cm = (value - 32768) / 128 * 100 + 1840
+
+=== LANDSCAPE LAYERS (5) — paint weights in Layers/<Name>/ ===
+Formats per layer: .png = 8-bit 0..255 | .r16 = 16-bit 0..65535 (value*257) | .r32/.exr = 32-bit float 0..1 (weight). Same grid/transform as the heightmap.
+  Forest_LayerInfo
+  Grass_Topology_LayerInfo
+  Gravel_LayerInfo
+  Mud_LayerInfo
+  NoFoliage_LayerInfo
+
+=== SOURCE MAPS ===
+  FortniteGame/Content/Creative/Maps/Islands/105x105/Tropical/Volcano_Island_105x105.umap
